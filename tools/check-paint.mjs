@@ -177,10 +177,27 @@ const floatOut = window.__floats.map((name, i) => {
   }
 })
 document.documentElement.setAttribute('data-floats', JSON.stringify(floatOut))
+const cb = (id) => document.getElementById(id)
+const cbox = (el) => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, border: cs.borderTopWidth, radius: cs.borderRadius, width: el.getBoundingClientRect().width } }
+document.documentElement.setAttribute('data-cb', JSON.stringify({
+  rest: cbox(cb('cb-in')), on: cbox(cb('cb-in-on')),
+  mark: getComputedStyle(cb('cb-mark')).color,
+}))
+`
+
+const HOST_CSS = `
+.CeB8Fa_checkbox{color:var(--dsw-alias-label-primary);cursor:pointer;align-items:center;gap:8px;font-size:14px;line-height:20px;display:inline-flex}
+.CeB8Fa_control{flex:none;display:inline-flex;position:relative}
+.CeB8Fa_checkbox input{appearance:none;box-sizing:border-box;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-xs);background:var(--dsw-alias-bg-layer-1);width:16px;height:16px;flex:none;margin:0}
+.CeB8Fa_checkbox input:checked,.CeB8Fa_checkbox input:indeterminate{border-color:var(--dsw-alias-button-primary-fill);background:var(--dsw-alias-button-primary-fill)}
+.CeB8Fa_mark{visibility:hidden;width:12px;height:12px;color:var(--dsw-alias-label-primary-foreground);margin:auto;display:flex;position:absolute;inset:0}
+.CeB8Fa_checkbox input:checked:not(:indeterminate)+.CeB8Fa_mark{visibility:visible}
+:root{--dsw-static-neutral-bluish-1000:#0f1115;--dsw-radius-xs:4px}
 `
 
 const page = `<!doctype html><html data-dsh-theme-zzz><head><meta charset="utf-8">
 <style>${tokens}</style>
+<style>${HOST_CSS}</style>
 <style>${css}</style>
 <style>${forced}</style>
 <style>
@@ -191,6 +208,10 @@ const page = `<!doctype html><html data-dsh-theme-zzz><head><meta charset="utf-8
 </head><body>
 ${markup}
 ${FLOATS.map(([, h]) => h).join('\n')}
+<div role="dialog" class="host" id="cb-dialog">
+  <label class="CeB8Fa_checkbox" id="cb1"><span class="CeB8Fa_control"><input type="checkbox" id="cb-in"><span class="CeB8Fa_mark" id="cb-mark"></span></span></label>
+  <label class="CeB8Fa_checkbox"><span class="CeB8Fa_control"><input type="checkbox" id="cb-in-on" checked><span class="CeB8Fa_mark" id="cb-mark-on"></span></span></label>
+</div>
 <script>window.__floats = ${JSON.stringify(FLOATS.map(([name]) => name))}
 window.__rows = ${JSON.stringify(rows.map((r, i) => ({ i, surface: r.surface, cls: r.cls, label: r.label, expect: r.expect })))}
 ${probe}</script>
@@ -279,6 +300,21 @@ if (!floatMatch) {
         `${f.name} -> bg=${f.bg} blur=${f.blur} border=${f.border}; want a translucent fill, a blur and no border`,
       )
     }
+  }
+}
+
+{
+  const m = dump.match(/data-cb="([^"]*)"/)
+  if (!m) {
+    problems.push('checkbox: no measurement')
+  } else {
+    const v = m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    const cb = JSON.parse(v)
+    console.log('')
+    console.log(`checkbox rest: bg=${cb.rest.bg} border=${cb.rest.border} w=${cb.rest.width}; on: bg=${cb.on.bg}; mark=${cb.mark}`)
+    const bad = (x) => x.bg === 'rgba(0, 0, 0, 0)' || parseFloat(x.border) <= 0 || x.width < 14
+    if (bad(cb.rest)) problems.push('checkbox rest invisible: ' + JSON.stringify(cb.rest))
+    if (bad(cb.on)) problems.push('checkbox checked invisible: ' + JSON.stringify(cb.on))
   }
 }
 

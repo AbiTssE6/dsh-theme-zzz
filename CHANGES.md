@@ -1539,3 +1539,16 @@ one and
 - After: rest color/fill 247 on #0b0b0b, hover color/fill 16,16,16 on #fcdd00 - the key now reads
   as a confirm key. check-paint asserts the label paint too (19 cases), including this class set,
   and would have caught the disagreement.
+
+### dialog checkbox vanished after the host update (2026-12-14, local only)
+
+- The "确认启用自动审查" dialog uses primitives' Checkbox:
+  label.CeB8Fa_checkbox > span.CeB8Fa_control > input[type=checkbox] + span.CeB8Fa_mark.
+  The input IS the visible box (appearance:none, background bg-layer-1, .5px border-l4, 16x16).
+- The theme's legacy dialog form-control reset [role="dialog"] input { background:transparent
+  !important; border:0 !important; box-shadow:none !important } matched checkbox inputs too, so
+  the square vanished and its checked fill went transparent; the label stayed, hence "勾选框不见了".
+- The reset now excludes checkbox/radio inputs (the other dialog input rules already did).
+- check-paint renders the real primitive checkbox inside a dialog and asserts the box is visible
+  (rest bg rgb(28,28,28), border > 0, width 16) and turns yellow when checked, with the dark check
+  mark. It fails on the previous build (bg transparent, border 0) and passes now.

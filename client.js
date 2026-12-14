@@ -1252,7 +1252,7 @@ html[${MARKER}] [class*="_header"] [class*="_badge"]{
 
 /* form controls inside dialogs default to the app's light scheme: text fields,
    selects, switches and segmented buttons all paint themselves white */
-html[${MARKER}] [role="dialog"] input,
+html[${MARKER}] [role="dialog"] input:not([type="checkbox"]):not([type="radio"]),
 html[${MARKER}] [role="dialog"] select,
 html[${MARKER}] [role="dialog"] textarea,
 html[${MARKER}] [role="dialog"] [class*="_field"],
