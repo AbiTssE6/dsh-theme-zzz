@@ -1159,7 +1159,8 @@ one and
 
 ### black-on-yellow: retest was wired into the wrong effect (2026-11-10, local only)
 
-- The earlier etestTagged() call landed in the square-icon-button effect, whose closure has
+- The earlier 
+etestTagged() call landed in the square-icon-button effect, whose closure has
   no such function: every attribute mutation threw inside that handler (silently swallowed by
   the shared observer) and skipped its deferred sweep.
 - The black-on-yellow effect - the one that owns the tagged set - never retested on attribute
@@ -1552,3 +1553,14 @@ one and
 - check-paint renders the real primitive checkbox inside a dialog and asserts the box is visible
   (rest bg rgb(28,28,28), border > 0, width 16) and turns yellow when checked, with the dark check
   mark. It fails on the previous build (bg transparent, border 0) and passes now.
+
+### background logo is now a toggle, off by default (2026-12-17, local only)
+
+- The centre column's giant WATERMARK layer (--zzz-watermark, the ZZZ logo) is now controlled
+  by a persisted preference `watermark`, default false. The settings page gets a switch under
+  视觉效果 ("背景 Logo"); turning it on adds data-zzz-watermark to the root and the centre column
+  resolves --zzz-watermark-layer to the logo image. Off keeps the layer list but the first entry
+  is `none`, so the paper weave is unchanged.
+- Verified in a headless page: without the attribute background-image starts with
+  `none, radial-gradient(...)`, with it `url("data:image/png;base64,...")`; the toggle removes
+  it again. Strings added to locale/zh.json and en.json plus the built-in fallbacks.
