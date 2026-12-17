@@ -51,12 +51,12 @@
       },
       "versions": [
         {
-          "version": "0.3.11",
-          "publishTimestamp": 1797261702,
+          "version": "0.3.12",
+          "publishTimestamp": 1797508689,
           "source": {
             "type": "git",
             "url": "https://github.com/AbiTssE6/dsh-theme-zzz",
-            "commit": "8cb4acaefc084db1148f1d895f7d9f308182a868"
+            "commit": "0b551be2008509c08de059796b3315b54990b7dd"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.4"
